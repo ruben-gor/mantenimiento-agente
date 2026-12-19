@@ -9,7 +9,7 @@
     "test": "esbuild src/fusion.ts src/reglas.ts src/almacen.ts src/sync.ts src/sesion.ts --bundle --splitting --format=esm --outdir=build && node --test pruebas/*.test.mjs"
   },
   "devDependencies": {
-    "esbuild": "^0.25.0",
+    "esbuild": "^0.28.2",
     "typescript": "^5.6.0"
   }
 }
