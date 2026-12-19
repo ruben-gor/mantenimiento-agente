@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agente de mantenimiento</title>
+<meta name="theme-color" content="#1456c8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-192.png">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<main>
+
+<div class="cabecera">
+  <div class="topbar">
+    <div class="brand"><img src="icono.svg" alt="" width="30" height="30">
+      <div><strong>Mantenimiento</strong><small>Hotel de ejemplo · datos ficticios</small></div></div>
+    <button type="button" class="icon-btn" id="sincro" aria-label="Sincronizar ahora">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8M18.5 2v4h-4M5.5 22v-4h4"/></svg></button>
+  </div>
+  <div class="estadobar"><div id="estado" role="status" aria-live="polite"></div></div>
+</div>
+
+<div id="p-hoy" class="pest">
+  <header>
+    <h1>Hoy</h1>
+    <p class="fechahoy" id="fechahoy"></p>
+    <div class="leg" id="leg"></div>
+    <div class="leg" id="leg2"></div>
+    <div class="fuera" id="fuera"></div>
+  </header>
+  <section id="first" aria-label="Lo primero que hay que hacer"></section>
+  <button type="button" class="ghost ancho" id="ver-partes">Ver todos los partes</button>
+</div>
+
+<div id="p-partes" class="pest" hidden>
+  <section>
+    <div class="filtros">
+    <div class="fila-scroll">
+    <div class="chips" id="fu" role="group" aria-label="Filtrar por urgencia">
+      <button type="button" class="fb" data-u="todas" aria-pressed="true">Todas</button>
+      <button type="button" class="fb" data-u="critica" aria-pressed="false">Crítica</button>
+      <button type="button" class="fb" data-u="alta" aria-pressed="false">Alta</button>
+      <button type="button" class="fb" data-u="media" aria-pressed="false">Media</button>
+      <button type="button" class="fb" data-u="baja" aria-pressed="false">Baja</button>
+    </div>
+    <button type="button" class="fb" id="reset">Quitar filtros</button>
+    </div>
+    <div class="fila-scroll">
+    <select id="fcat" aria-label="Filtrar por categoría"></select>
+    <select id="fop" aria-label="Filtrar por operario"></select>
+    <select id="fver" aria-label="Filtrar por gestión">
+      <option value="todos">Toda la gestión</option>
+      <option value="cerr">Habitación cerrada</option>
+      <option value="ext">Empresa externa</option>
+    </select>
+    </div>
+  </div>
+  <div class="list" id="lista"></div>
+</section>
+  <section id="secapl" aria-label="Aplazados a invierno" hidden>
+  <h2 class="sec">Aplazados a invierno</h2>
+  <p class="nota-sec">Averías que no se arreglan ahora y quedan guardadas para la temporada baja.</p>
+  <div class="list" id="apl"></div>
+</section>
+</div>
+
+<div id="p-repiten" class="pest" hidden>
+  <section aria-label="Averías que se repiten">
+  <h2 class="sec">Averías que se repiten</h2>
+  <p class="nota-sec">Mismo sitio y misma categoría. Si vuelve después de cerrarse, la reparación no aguantó.</p>
+  <div class="reps" id="reps"></div>
+</section>
+</div>
+
+<div id="p-ajustes" class="pest" hidden>
+<details class="ajustes" open>
+  <summary>Ajustes y servidor</summary>
+  <div class="campos">
+    <p id="sesion-info"></p>
+    <label>Dirección del servidor (vacío si la app se abre desde el propio servidor)
+      <input type="text" id="srv-url" placeholder="https://mantenimiento.ejemplo.es" autocomplete="off"></label>
+    <div id="form-login" class="campos">
+      <label>Usuario
+        <input type="text" id="srv-user" autocomplete="username" autocapitalize="none"></label>
+      <label>Contraseña
+        <input type="password" id="srv-pass" autocomplete="current-password"></label>
+      <div class="botones"><button type="button" class="main" id="entrar">Entrar</button></div>
+    </div>
+    <div id="sesion-ok" class="botones" hidden>
+      <button type="button" class="ghost" id="salir">Cerrar sesión</button>
+    </div>
+    <p id="login-msg" role="alert"></p>
+    <div class="botones">
+      <button type="button" class="ghost" id="ejemplo">Cargar datos de ejemplo</button>
+      <button type="button" class="ghost" id="vaciar">Vaciar datos de este móvil</button>
+    </div>
+  </div>
+</details>
+
+<details class="ajustes" id="admin" hidden>
+  <summary>Administración (responsable)</summary>
+  <div class="campos">
+    <h3 class="mini">Usuarios</h3>
+    <div id="lista-usuarios"></div>
+    <label>Nuevo usuario
+      <input type="text" id="nu-nombre" autocomplete="off" placeholder="Nombre"></label>
+    <label>Contraseña (mínimo 10 caracteres)
+      <input type="password" id="nu-clave" autocomplete="new-password"></label>
+    <label>Rol
+      <select id="nu-rol"><option value="operario">Operario</option><option value="responsable">Responsable</option></select></label>
+    <div class="botones"><button type="button" class="main" id="crear-usuario">Crear usuario</button></div>
+    <p id="admin-msg" role="status"></p>
+    <h3 class="mini">Últimos cambios</h3>
+    <div id="lista-registro" class="registro"></div>
+  </div>
+</details>
+</div>
+
+</main>
+
+<form id="f" class="hoja" autocomplete="off" hidden>
+  <h3>Añadir un parte</h3>
+  <div class="fields">
+    <input type="text" id="ubi" placeholder="Ubicación (ej. Cocina)" aria-label="Ubicación">
+    <input type="text" id="desc" placeholder="Qué pasa (prueba: fuga de agua en Cocina)" aria-label="Descripción del parte">
+    <label class="fecha" for="fec">Fecha del parte <input type="date" id="fec"></label>
+  </div>
+  <details class="mas">
+    <summary>Más datos (opcional)</summary>
+    <div class="tres">
+      <input type="text" id="per" placeholder="Quién lo reporta" aria-label="Quién lo reporta">
+      <select id="dep" aria-label="Departamento"></select>
+      <input type="text" id="op" list="ops" placeholder="Operario" aria-label="Operario de mantenimiento">
+    </div>
+  </details>
+  <datalist id="ops"></datalist>
+  <div class="acts">
+    <label for="ocu"><input type="checkbox" id="ocu"> Habitación ocupada</label>
+    <button type="button" class="ghost" id="cerrar-f">Cancelar</button>
+    <button type="submit" class="main">Añadir</button>
+  </div>
+</form>
+
+<button type="button" class="fab" id="fab" aria-label="Añadir un parte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+
+<nav class="tabs" id="tabs" aria-label="Secciones">
+  <button type="button" data-t="hoy" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg><span>Hoy</span></button>
+  <button type="button" data-t="partes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span>Partes <i class="cnt" id="n-partes"></i></span></button>
+  <button type="button" data-t="repiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg><span>Repiten <i class="cnt" id="n-rep"></i></span></button>
+  <button type="button" data-t="ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Ajustes</span></button>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>

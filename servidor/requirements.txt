@@ -1,0 +1,4 @@
+fastapi
+uvicorn
+httpx   # solo para los tests
+anthropic   # opcional: ayuda con IA

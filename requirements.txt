@@ -1,0 +1,5 @@
+# El modo por reglas no necesita dependencias.
+# Opcional, para el modo con modelo de lenguaje:
+anthropic   # opcional: modo --llm y ayuda con IA
+# Para ejecutar los tests:
+pytest

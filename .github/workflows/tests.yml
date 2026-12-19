@@ -1,0 +1,43 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  python:
+    name: Python (clasificador, servidor y seguridad)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r servidor/requirements.txt pytest
+      - name: Ejecutar los tests
+        run: pytest -q
+
+  app:
+    name: App (reglas, fusión, sesión y sincronización)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - name: Comprobar los tipos
+        run: npm run typecheck
+      - name: Ejecutar los tests
+        run: npm test
+      - name: Comprobar que app/app.js está al día
+        run: |
+          npm run build
+          git diff --exit-code app/app.js \
+            || (echo "::error::app/app.js no coincide con src/. Ejecuta 'npm run build' y vuelve a subirlo." && exit 1)
