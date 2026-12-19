@@ -36,4 +36,4 @@ jobs:
         with:
           path: app
       - id: despliegue
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
